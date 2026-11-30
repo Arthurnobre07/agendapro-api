@@ -10,8 +10,9 @@
 6. Servico — serviço pertencente a uma categoria.
 7. ProfissionalServico — oferta de um serviço por um profissional em um estabelecimento, com preço/duração opcionais personalizados.
 8. Disponibilidade — horário recorrente ligado ao vínculo profissional-estabelecimento.
-9. Agendamento — reserva feita por um cliente para uma oferta ProfissionalServico; registra preço e duração contratados.
-10. Avaliacao — avaliação única de um agendamento concluído.
+9. BloqueioHorario — intervalo pontual (data/hora) que remove slots livres do vínculo.
+10. Agendamento — reserva feita por um cliente para uma oferta ProfissionalServico; registra preço e duração contratados.
+11. Avaliacao — avaliação única de um agendamento concluído.
 
 ## Vínculos
 
@@ -24,6 +25,7 @@
 - ProfissionalEstabelecimento 1:N ProfissionalServico.
 - Servico 1:N ProfissionalServico.
 - ProfissionalEstabelecimento 1:N Disponibilidade.
+- ProfissionalEstabelecimento 1:N BloqueioHorario.
 - Usuario/Cliente 1:N Agendamento.
 - ProfissionalServico 1:N Agendamento.
 - Agendamento 1:0..1 Avaliacao.
@@ -40,6 +42,7 @@
 - Não confiar em estabelecimentoId enviado pelo navegador: validar autorização no servidor.
 - Profissional só oferece serviço em estabelecimento no qual tem vínculo ativo.
 - Disponibilidade pertence ao vínculo, não ao perfil profissional global.
+- BloqueioHorario também pertence ao vínculo e reduz os horários livres calculados.
 - Verificar sobreposição de horários no banco/transação antes de confirmar reserva.
 - Salvar preço e duração no Agendamento para preservar histórico.
 - Avaliação somente para atendimento CONCLUIDO e uma por agendamento.

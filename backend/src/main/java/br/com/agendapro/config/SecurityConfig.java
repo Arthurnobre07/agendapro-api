@@ -42,6 +42,13 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/usuarios").permitAll()
                         .requestMatchers("/api/auth/login").permitAll()
                         .requestMatchers("/api/public/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/estabelecimentos").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/estabelecimentos/{id}").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/estabelecimentos/{id}/servicos").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/estabelecimentos/{id}/categorias").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/estabelecimentos/{id}/profissionais").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/servicos/{id}").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/profissional-servicos/{id}/horarios-livres").permitAll()
                         .requestMatchers(
                                 "/actuator/health",
                                 "/swagger-ui/**",
@@ -77,7 +84,10 @@ public class SecurityConfig {
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
 
-        config.setAllowedOrigins(List.of("http://localhost:5173"));
+        config.setAllowedOrigins(List.of(
+                "http://localhost:5173",
+                "http://127.0.0.1:5173"
+        ));
         config.setAllowedMethods(
                 List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
         );

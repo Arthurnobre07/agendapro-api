@@ -15,6 +15,17 @@ public class ApiExceptionHandler {
     ResponseEntity<?> notFound(RecursoNaoEncontradoException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body(404, ex.getMessage()));
     }
+
+    @ExceptionHandler(AcessoNegadoException.class)
+    ResponseEntity<?> forbidden(AcessoNegadoException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(body(403, ex.getMessage()));
+    }
+
+    @ExceptionHandler(ConflitoNegocioException.class)
+    ResponseEntity<?> conflict(ConflitoNegocioException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body(409, ex.getMessage()));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ResponseEntity<?> validation(MethodArgumentNotValidException ex) {
         Map<String, Object> result = body(400, "Dados inválidos.");
@@ -23,17 +34,22 @@ public class ApiExceptionHandler {
         result.put("erros", fields);
         return ResponseEntity.badRequest().body(result);
     }
+
     @ExceptionHandler(IllegalArgumentException.class)
     ResponseEntity<?> badRequest(IllegalArgumentException ex) {
         return ResponseEntity.badRequest().body(body(400, ex.getMessage()));
     }
+
     @ExceptionHandler(Exception.class)
     ResponseEntity<?> unexpected(Exception ex) {
         return ResponseEntity.status(500).body(body(500, "Ocorreu um erro interno."));
     }
+
     private Map<String, Object> body(int status, String message) {
         Map<String, Object> map = new LinkedHashMap<>();
-        map.put("timestamp", LocalDateTime.now()); map.put("status", status); map.put("mensagem", message);
+        map.put("timestamp", LocalDateTime.now());
+        map.put("status", status);
+        map.put("mensagem", message);
         return map;
     }
 }

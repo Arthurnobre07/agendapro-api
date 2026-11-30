@@ -1,6 +1,6 @@
 # Contrato inicial da API AgendaPro
 
-Prefixo: `/api`. Os endpoints abaixo são o alvo de implementação; somente os endpoints de Estabelecimentos listados como implementados já existem neste pacote.
+Prefixo: `/api`. Os endpoints abaixo são o alvo de implementação. Estabelecimentos, profissionais, vínculos, categorias, serviços, disponibilidade e bloqueios já estão implementados neste pacote; agendamentos/avaliações/relatórios ainda pendentes.
 
 ## Autenticação
 - `POST /auth/cadastro` — público; cria usuário e senha BCrypt.
@@ -47,6 +47,20 @@ Prefixo: `/api`. Os endpoints abaixo são o alvo de implementação; somente os 
 - `PUT /disponibilidades/{id}`
 - `DELETE /disponibilidades/{id}`
 - `GET /profissional-servicos/{id}/horarios-livres?data=YYYY-MM-DD`
+
+## Bloqueios de horário
+- `POST /vinculos/{id}/bloqueios` — cria bloqueio pontual no vínculo.
+- `GET /vinculos/{id}/bloqueios`
+- `PUT /bloqueios/{id}`
+- `DELETE /bloqueios/{id}`
+
+## Profissionais
+- `POST /profissionais/me` — cria perfil profissional do usuário autenticado.
+- `GET /profissionais/me`
+- `PUT /profissionais/me`
+- `GET /profissionais/me/vinculos` — vínculos ATIVOS do profissional autenticado.
+- `GET /profissionais/{id}`
+- `GET /estabelecimentos/{id}/profissionais` — profissionais com vínculo ATIVO.
 
 ## Agendamentos e avaliações
 - `POST /agendamentos`

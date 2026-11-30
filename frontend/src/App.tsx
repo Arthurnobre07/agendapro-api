@@ -1,33 +1,82 @@
-import { useEffect, useState } from 'react';
-import { estabelecimentoApi } from './services/api';
-import type { Estabelecimento } from './types';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { AppShell } from './components/AppShell';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { EquipePage } from './pages/admin/EquipePage';
+import { HorariosPage } from './pages/admin/HorariosPage';
+import { ServicosPage } from './pages/admin/ServicosPage';
+import { CadastroPage } from './pages/CadastroPage';
+import { EstabelecimentoDetalhePage } from './pages/EstabelecimentoDetalhePage';
+import { HomePage } from './pages/HomePage';
+import { LoginPage } from './pages/LoginPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { PainelPage } from './pages/PainelPage';
+import { AgendaPage } from './pages/profissional/AgendaPage';
+import { ProfissionalHomePage } from './pages/profissional/ProfissionalHomePage';
 import './styles.css';
 
 export default function App() {
-  const [items, setItems] = useState<Estabelecimento[]>([]);
-  const [nome, setNome] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  return (
+    <Routes>
+      <Route element={<AppShell />}>
+        <Route index element={<HomePage />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route path="cadastro" element={<CadastroPage />} />
+        <Route path="estabelecimentos/:id" element={<EstabelecimentoDetalhePage />} />
 
-  async function carregar(filtro = '') {
-    setLoading(true); setError('');
-    try { const page = await estabelecimentoApi.listar(filtro); setItems(page.content); }
-    catch (e) { setError(e instanceof Error ? e.message : 'Não foi possível carregar os estabelecimentos.'); }
-    finally { setLoading(false); }
-  }
-  useEffect(() => { void carregar(); }, []);
+        <Route
+          path="painel"
+          element={
+            <ProtectedRoute>
+              <PainelPage />
+            </ProtectedRoute>
+          }
+        />
 
-  return <main className="shell">
-    <header className="topbar"><div className="brand"><span className="brand-mark">A</span><span>AgendaPro</span></div><span className="tagline">Seu tempo, melhor organizado.</span></header>
-    <section className="hero"><p className="eyebrow">AGENDA DE SERVIÇOS</p><h1>Encontre o serviço.<br/><em>Reserve seu horário.</em></h1><p className="intro">Uma plataforma para descobrir estabelecimentos e organizar seus agendamentos.</p>
-      <form className="search" onSubmit={e => { e.preventDefault(); void carregar(nome); }}><input aria-label="Buscar estabelecimento" value={nome} onChange={e => setNome(e.target.value)} placeholder="Buscar por nome do estabelecimento"/><button type="submit">Buscar</button></form>
-    </section>
-    <section className="results"><div className="section-heading"><div><p className="eyebrow">DESCUBRA</p><h2>Estabelecimentos</h2></div><span className="count">{items.length} encontrados</span></div>
-      {loading && <p className="state">Carregando estabelecimentos...</p>}
-      {error && <div className="error" role="alert">{error} <button onClick={() => void carregar(nome)}>Tentar novamente</button></div>}
-      {!loading && !error && items.length === 0 && <p className="state">Nenhum estabelecimento encontrado. Tente outra busca.</p>}
-      <div className="cards">{items.map(item => <article className="place-card" key={item.id}><div className="place-icon">✳</div><div><h3>{item.nome}</h3><p>{item.descricao || 'Estabelecimento cadastrado no AgendaPro.'}</p><small>{item.endereco || 'Endereço não informado'}</small></div></article>)}</div>
-    </section>
-    <footer>AgendaPro · Projeto acadêmico e produto em desenvolvimento</footer>
-  </main>;
+        <Route
+          path="admin/estabelecimentos/:id/equipe"
+          element={
+            <ProtectedRoute>
+              <EquipePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="admin/estabelecimentos/:id/servicos"
+          element={
+            <ProtectedRoute>
+              <ServicosPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="admin/estabelecimentos/:id/horarios"
+          element={
+            <ProtectedRoute>
+              <HorariosPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="profissional"
+          element={
+            <ProtectedRoute>
+              <ProfissionalHomePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="profissional/agenda"
+          element={
+            <ProtectedRoute>
+              <AgendaPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route path="home" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  );
 }

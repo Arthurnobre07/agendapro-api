@@ -13,12 +13,13 @@ Este plano transforma o pacote inicial em entrega final. Marque cada item soment
 
 ## Etapa 2 — Domínio e persistência
 - [ ] Implementar Usuario e papéis múltiplos.
-- [ ] Implementar Profissional 1:1 com Usuario.
+- [x] Implementar Profissional 1:1 com Usuario.
 - [ ] Relacionar Estabelecimento ao Usuario proprietário.
-- [ ] Implementar ProfissionalEstabelecimento com origem, status, criador, datas e expiração.
-- [ ] Implementar CategoriaServico e Servico.
-- [ ] Implementar ProfissionalServico.
-- [ ] Implementar Disponibilidade.
+- [x] Implementar ProfissionalEstabelecimento com origem, status, criador, datas e expiração.
+- [x] Implementar CategoriaServico e Servico.
+- [x] Implementar ProfissionalServico.
+- [x] Implementar Disponibilidade.
+- [x] Implementar BloqueioHorario.
 - [ ] Implementar Agendamento e Avaliacao.
 - [ ] Criar migrações Flyway e constraints/índices.
 
@@ -32,27 +33,28 @@ Este plano transforma o pacote inicial em entrega final. Marque cada item soment
 
 ## Etapa 4 — API e regras de negócio
 - [ ] CRUD de estabelecimentos.
-- [ ] Convite e aceite/recusa de profissional.
-- [ ] Solicitação e aprovação/recusa de vínculo.
-- [ ] Gestão de categorias e serviços.
-- [ ] Associação de serviços a profissionais.
-- [ ] Gestão de disponibilidade.
-- [ ] Consulta de horários livres.
+- [x] Convite e aceite/recusa de profissional.
+- [x] Solicitação e aprovação/recusa de vínculo.
+- [x] Gestão de categorias e serviços.
+- [x] Associação de serviços a profissionais.
+- [x] Gestão de disponibilidade.
+- [x] Gestão de bloqueios de horário.
+- [x] Consulta de horários livres.
 - [ ] Criar/confirmar/cancelar/concluir agendamento.
 - [ ] Impedir conflito de agenda com transação.
 - [ ] Avaliar atendimento concluído.
 - [ ] Filtros, ordenação, paginação e relatórios.
 
 ## Etapa 5 — Front-end
-- [ ] Rotas públicas, autenticadas e 404.
-- [ ] Cadastro, login e logout.
-- [ ] Context + useReducer para sessão.
+- [x] Rotas públicas, autenticadas e 404.
+- [x] Cadastro, login e logout.
+- [x] Context + useReducer para sessão.
 - [ ] Área do cliente: busca, detalhes, agendamento, meus agendamentos e avaliações.
-- [ ] Área profissional: vínculos, agenda e atendimentos.
-- [ ] Área administrador: estabelecimentos, equipe, serviços, horários e reservas.
-- [ ] Loading, error, empty state e retry em chamadas.
-- [ ] Formulários controlados e validação.
-- [ ] Layout responsivo e acessível.
+- [x] Área profissional: vínculos, agenda (disponibilidade, bloqueios e horários livres).
+- [x] Área administrador: estabelecimentos, equipe, serviços e horários.
+- [x] Loading, error, empty state e retry em chamadas.
+- [x] Formulários controlados e validação.
+- [x] Layout responsivo e acessível.
 
 ## Etapa 6 — Qualidade e entrega
 - [ ] Testes JUnit/Mockito de Services e Controllers.
