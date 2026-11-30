@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { Avaliacoes } from '../components/Avaliacoes';
 import { PageHeader } from '../components/PageHeader';
 import { StateBlock } from '../components/StateBlock';
 import { estabelecimentoApi, servicoApi } from '../services/api';
@@ -88,12 +89,22 @@ export function EstabelecimentoDetalhePage() {
                       {s.categoriaNome} · R$ {Number(s.preco).toFixed(2)} · {s.duracaoMinutos} min
                     </p>
                     <small>{s.descricao || 'Sem descrição'}</small>
+                    <div className="card-actions">
+                      <Link
+                        className="btn btn-sm"
+                        to={`/estabelecimentos/${estabelecimentoId}/agendar/${s.id}`}
+                      >
+                        Agendar
+                      </Link>
+                    </div>
                   </div>
                 </article>
               ))}
             </div>
           )}
         </section>
+
+        <Avaliacoes estabelecimentoId={estabelecimentoId} />
       </StateBlock>
     </main>
   );

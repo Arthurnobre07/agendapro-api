@@ -3,12 +3,14 @@ package br.com.agendapro.service;
 import br.com.agendapro.dto.DisponibilidadeRequest;
 import br.com.agendapro.dto.DisponibilidadeResponse;
 import br.com.agendapro.dto.HorarioLivreResponse;
-import br.com.agendapro.entity.BloqueioHorario;
 import br.com.agendapro.entity.DiaSemana;
 import br.com.agendapro.entity.Disponibilidade;
 import br.com.agendapro.entity.ProfissionalEstabelecimento;
 import br.com.agendapro.entity.ProfissionalServico;
+import br.com.agendapro.entity.StatusAgendamento;
+import br.com.agendapro.entity.StatusVinculo;
 import br.com.agendapro.exception.RecursoNaoEncontradoException;
+import br.com.agendapro.repository.AgendamentoRepository;
 import br.com.agendapro.repository.BloqueioHorarioRepository;
 import br.com.agendapro.repository.DisponibilidadeRepository;
 import org.springframework.stereotype.Service;
@@ -28,16 +30,19 @@ public class DisponibilidadeService {
     private final BloqueioHorarioRepository bloqueioHorarioRepository;
     private final VinculoService vinculoService;
     private final ProfissionalServicoService profissionalServicoService;
+    private final AgendamentoRepository agendamentoRepository;
 
     public DisponibilidadeService(
             DisponibilidadeRepository disponibilidadeRepository,
             BloqueioHorarioRepository bloqueioHorarioRepository,
             VinculoService vinculoService,
-            ProfissionalServicoService profissionalServicoService) {
+            ProfissionalServicoService profissionalServicoService,
+            AgendamentoRepository agendamentoRepository) {
         this.disponibilidadeRepository = disponibilidadeRepository;
         this.bloqueioHorarioRepository = bloqueioHorarioRepository;
         this.vinculoService = vinculoService;
         this.profissionalServicoService = profissionalServicoService;
+        this.agendamentoRepository = agendamentoRepository;
     }
 
     @Transactional
@@ -90,42 +95,60 @@ public class DisponibilidadeService {
 
     @Transactional(readOnly = true)
     public HorarioLivreResponse horariosLivres(Long profissionalServicoId, LocalDate data) {
+        ProfissionalServico oferta = profissionalServicoService.buscarDetalhado(profissionalServicoId);
+        int duracao = oferta.getDuracaoEfetivaMinutos();
+        return new HorarioLivreResponse(
+                profissionalServicoId, duracao, calcularHorarios(oferta, data, duracao, null));
+    }
+
+    /**
+     * Horários em que o profissional pode atender: disponibilidade, menos bloqueios e agendamentos.
+     *
+     * @param ignorarAgendamentoId agendamento que está sendo reagendado (não conflita consigo mesmo)
+     */
+    @Transactional(readOnly = true)
+    public List<LocalDateTime> calcularHorarios(
+            ProfissionalServico oferta, LocalDate data, int duracao, Long ignorarAgendamentoId) {
         if (data == null) {
             throw new IllegalArgumentException("Informe a data no formato YYYY-MM-DD.");
         }
-
-        ProfissionalServico oferta = profissionalServicoService.buscarDetalhado(profissionalServicoId);
-        if (!Boolean.TRUE.equals(oferta.getAtivo())) {
-            throw new IllegalArgumentException("A oferta de serviço está inativa.");
-        }
+        exigirOfertaAgendavel(oferta);
 
         ProfissionalEstabelecimento vinculo = oferta.getVinculo();
         DiaSemana diaSemana = mapearDia(data.getDayOfWeek());
-        int duracao = oferta.getDuracaoEfetivaMinutos();
 
-        List<Disponibilidade> faixas = disponibilidadeRepository
-                .findByVinculoIdAndDiaSemanaAndAtivoTrue(vinculo.getId(), diaSemana);
+        List<RegrasAgenda.Faixa> faixas = disponibilidadeRepository
+                .findByVinculoIdAndDiaSemanaAndAtivoTrue(vinculo.getId(), diaSemana)
+                .stream()
+                .map(d -> new RegrasAgenda.Faixa(d.getHoraInicio(), d.getHoraFim()))
+                .toList();
 
         LocalDateTime inicioDia = data.atStartOfDay();
         LocalDateTime fimDia = data.plusDays(1).atStartOfDay();
-        List<BloqueioHorario> bloqueios = bloqueioHorarioRepository.findSobrepostos(
-                vinculo.getId(), inicioDia, fimDia);
 
-        List<LocalDateTime> horarios = new ArrayList<>();
-        for (Disponibilidade faixa : faixas) {
-            LocalDateTime cursor = LocalDateTime.of(data, faixa.getHoraInicio());
-            LocalDateTime limite = LocalDateTime.of(data, faixa.getHoraFim());
+        List<RegrasAgenda.Intervalo> ocupados = new ArrayList<>();
+        bloqueioHorarioRepository.findSobrepostos(vinculo.getId(), inicioDia, fimDia)
+                .forEach(b -> ocupados.add(new RegrasAgenda.Intervalo(b.getInicio(), b.getFim())));
+        // Vale a agenda do profissional em todos os estabelecimentos.
+        agendamentoRepository.findSobrepostosDoProfissional(
+                        vinculo.getProfissional().getId(), StatusAgendamento.OCUPAM_HORARIO, inicioDia, fimDia)
+                .stream()
+                .filter(a -> !a.getId().equals(ignorarAgendamentoId))
+                .forEach(a -> ocupados.add(new RegrasAgenda.Intervalo(a.getInicio(), a.getFim())));
 
-            while (!cursor.plusMinutes(duracao).isAfter(limite)) {
-                LocalDateTime fimSlot = cursor.plusMinutes(duracao);
-                if (!sobrepoeBloqueio(cursor, fimSlot, bloqueios)) {
-                    horarios.add(cursor);
-                }
-                cursor = cursor.plusMinutes(duracao);
-            }
+        return RegrasAgenda.horariosLivres(data, duracao, faixas, ocupados, RegrasAgenda.agora());
+    }
+
+    private void exigirOfertaAgendavel(ProfissionalServico oferta) {
+        if (!Boolean.TRUE.equals(oferta.getAtivo()) || !Boolean.TRUE.equals(oferta.getServico().getAtivo())) {
+            throw new IllegalArgumentException("A oferta de serviço está inativa.");
         }
-
-        return new HorarioLivreResponse(profissionalServicoId, duracao, horarios);
+        if (oferta.getVinculo().getStatus() != StatusVinculo.ATIVO) {
+            throw new IllegalArgumentException("O profissional não atende mais neste estabelecimento.");
+        }
+        if (!Boolean.TRUE.equals(oferta.getVinculo().getEstabelecimento().getAtivo())) {
+            throw new IllegalArgumentException("O estabelecimento está inativo.");
+        }
     }
 
     private Disponibilidade buscar(Long id) {
@@ -137,13 +160,6 @@ public class DisponibilidadeService {
         if (!inicio.isBefore(fim)) {
             throw new IllegalArgumentException("horaInicio deve ser anterior a horaFim.");
         }
-    }
-
-    private boolean sobrepoeBloqueio(
-            LocalDateTime inicio,
-            LocalDateTime fim,
-            List<BloqueioHorario> bloqueios) {
-        return bloqueios.stream().anyMatch(b -> inicio.isBefore(b.getFim()) && fim.isAfter(b.getInicio()));
     }
 
     private DiaSemana mapearDia(DayOfWeek dayOfWeek) {

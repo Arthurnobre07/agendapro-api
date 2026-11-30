@@ -2,6 +2,8 @@ package br.com.agendapro.repository;
 
 import br.com.agendapro.entity.Profissional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -31,4 +33,9 @@ public interface ProfissionalRepository extends JpaRepository<Profissional, Long
             where p.id = :id
             """)
     Optional<Profissional> findDetalhadoById(@Param("id") Long id);
+
+    /** Trava a linha até o fim da transação para serializar reservas concorrentes. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Profissional p where p.id = :id")
+    Optional<Profissional> travarPorId(@Param("id") Long id);
 }

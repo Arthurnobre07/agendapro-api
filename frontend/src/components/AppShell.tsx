@@ -18,6 +18,7 @@ export function AppShell() {
           </NavLink>
           {token && (
             <>
+              <NavLink to="/meus-agendamentos">Meus agendamentos</NavLink>
               <NavLink to="/painel">Painel</NavLink>
               <NavLink to="/profissional">Profissional</NavLink>
             </>
@@ -27,7 +28,9 @@ export function AppShell() {
         <div className="topbar-right">
           {token && user ? (
             <>
-              <span className="user-chip">{user.nome}</span>
+              <Link to="/perfil" className="user-chip">
+                {user.nome}
+              </Link>
               <button type="button" className="btn btn-ghost" onClick={logout}>
                 Sair
               </button>

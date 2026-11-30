@@ -55,9 +55,14 @@ export function ProfissionalHomePage() {
         title="Vínculos e convites"
         description="Aceite convites, solicite vínculo a estabelecimentos e acesse sua agenda."
         actions={
-          <Link className="btn btn-primary" to="/profissional/agenda">
-            Abrir agenda
-          </Link>
+          <>
+            <Link className="btn btn-primary" to="/profissional/atendimentos">
+              Atendimentos
+            </Link>
+            <Link className="btn btn-ghost" to="/profissional/agenda">
+              Abrir agenda
+            </Link>
+          </>
         }
       />
 

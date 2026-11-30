@@ -1,6 +1,6 @@
 # Contrato inicial da API AgendaPro
 
-Prefixo: `/api`. Os endpoints abaixo são o alvo de implementação. Estabelecimentos, profissionais, vínculos, categorias, serviços, disponibilidade e bloqueios já estão implementados neste pacote; agendamentos/avaliações/relatórios ainda pendentes.
+Prefixo: `/api`. Os endpoints abaixo são o alvo de implementação. Estabelecimentos, profissionais, vínculos, categorias, serviços, disponibilidade e bloqueios já estão implementados neste pacote; agendamentos, avaliações e perfil do cliente também. Relatórios e `POST /auth/cadastro` ainda não (o cadastro atual é `POST /usuarios`).
 
 ## Autenticação
 - `POST /auth/cadastro` — público; cria usuário e senha BCrypt.
@@ -71,6 +71,15 @@ Prefixo: `/api`. Os endpoints abaixo são o alvo de implementação. Estabelecim
 - `PATCH /agendamentos/{id}/confirmar`
 - `PATCH /agendamentos/{id}/cancelar`
 - `PATCH /agendamentos/{id}/concluir`
+- `PATCH /agendamentos/{id}/reagendar` — corpo `{ "inicio": "2030-01-07T09:00:00" }`; volta para PENDENTE.
+- `GET /agendamentos/{id}/horarios-livres?data=YYYY-MM-DD` — horários para reagendar.
+- `GET /servicos/{id}/profissionais` — público; quem oferece o serviço.
+- `GET /estabelecimentos/{id}/clientes` — proprietário; clientes que já agendaram.
+
+Listagens aceitam `status`, `inicio`, `fim` (datas), `page`, `size` e `sort`.
+
+Corpo para criar: `{ "profissionalServicoId": 1, "inicio": "2030-01-07T09:00:00", "observacao": null }`.
+Para cancelar: `{ "motivo": "opcional" }`. Para avaliar: `{ "nota": 5, "comentario": "opcional" }`.
 - `POST /agendamentos/{id}/avaliacoes`
 - `GET /estabelecimentos/{id}/avaliacoes`
 

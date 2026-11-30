@@ -8,6 +8,7 @@ export function AdminNav({ estabelecimentoId }: { estabelecimentoId: string }) {
       <NavLink to={`${base}/equipe`}>Equipe</NavLink>
       <NavLink to={`${base}/servicos`}>Serviços</NavLink>
       <NavLink to={`${base}/horarios`}>Horários</NavLink>
+      <NavLink to={`${base}/agendamentos`}>Agendamentos</NavLink>
     </nav>
   );
 }

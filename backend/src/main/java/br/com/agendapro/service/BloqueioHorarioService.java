@@ -4,8 +4,12 @@ import br.com.agendapro.dto.BloqueioHorarioRequest;
 import br.com.agendapro.dto.BloqueioHorarioResponse;
 import br.com.agendapro.entity.BloqueioHorario;
 import br.com.agendapro.entity.ProfissionalEstabelecimento;
+import br.com.agendapro.entity.StatusAgendamento;
+import br.com.agendapro.exception.ConflitoNegocioException;
 import br.com.agendapro.exception.RecursoNaoEncontradoException;
+import br.com.agendapro.repository.AgendamentoRepository;
 import br.com.agendapro.repository.BloqueioHorarioRepository;
+import br.com.agendapro.repository.ProfissionalRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,12 +20,18 @@ public class BloqueioHorarioService {
 
     private final BloqueioHorarioRepository bloqueioHorarioRepository;
     private final VinculoService vinculoService;
+    private final AgendamentoRepository agendamentoRepository;
+    private final ProfissionalRepository profissionalRepository;
 
     public BloqueioHorarioService(
             BloqueioHorarioRepository bloqueioHorarioRepository,
-            VinculoService vinculoService) {
+            VinculoService vinculoService,
+            AgendamentoRepository agendamentoRepository,
+            ProfissionalRepository profissionalRepository) {
         this.bloqueioHorarioRepository = bloqueioHorarioRepository;
         this.vinculoService = vinculoService;
+        this.agendamentoRepository = agendamentoRepository;
+        this.profissionalRepository = profissionalRepository;
     }
 
     @Transactional
@@ -29,6 +39,7 @@ public class BloqueioHorarioService {
         ProfissionalEstabelecimento vinculo = vinculoService.exigirVinculoAtivo(vinculoId);
         vinculoService.exigirAcessoAoVinculo(vinculo);
         validarIntervalo(request);
+        exigirSemAgendamento(vinculo, request);
 
         BloqueioHorario bloqueio = new BloqueioHorario(
                 vinculo,
@@ -53,6 +64,7 @@ public class BloqueioHorarioService {
         BloqueioHorario bloqueio = buscar(id);
         vinculoService.exigirAcessoAoVinculo(bloqueio.getVinculo());
         validarIntervalo(request);
+        exigirSemAgendamento(bloqueio.getVinculo(), request);
         bloqueio.atualizar(request.inicio(), request.fim(), request.motivo());
         return BloqueioHorarioResponse.from(bloqueioHorarioRepository.save(bloqueio));
     }
@@ -62,6 +74,20 @@ public class BloqueioHorarioService {
         BloqueioHorario bloqueio = buscar(id);
         vinculoService.exigirAcessoAoVinculo(bloqueio.getVinculo());
         bloqueioHorarioRepository.delete(bloqueio);
+    }
+
+    private void exigirSemAgendamento(ProfissionalEstabelecimento vinculo, BloqueioHorarioRequest request) {
+        Long profissionalId = vinculo.getProfissional().getId();
+        // Mesma trava usada na reserva: bloqueio e agendamento não passam juntos.
+        profissionalRepository.travarPorId(profissionalId);
+        boolean ocupado = agendamentoRepository.findSobrepostosDoProfissional(
+                        profissionalId, StatusAgendamento.OCUPAM_HORARIO, request.inicio(), request.fim())
+                .stream()
+                .anyMatch(a -> a.getOferta().getVinculo().getId().equals(vinculo.getId()));
+        if (ocupado) {
+            throw new ConflitoNegocioException(
+                    "Há agendamento neste período. Cancele ou reagende antes de bloquear.");
+        }
     }
 
     private BloqueioHorario buscar(Long id) {

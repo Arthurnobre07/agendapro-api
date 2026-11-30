@@ -88,6 +88,16 @@ export function PainelPage() {
         eyebrow="PAINEL"
         title={`Olá, ${user?.nome ?? ''}`}
         description="Gerencie estabelecimentos, equipe, serviços e horários — ou abra sua agenda profissional."
+        actions={
+          <>
+            <Link className="btn btn-primary" to="/meus-agendamentos">
+              Meus agendamentos
+            </Link>
+            <Link className="btn btn-ghost" to="/perfil">
+              Meus dados
+            </Link>
+          </>
+        }
       />
 
       <div className="grid-2">
@@ -122,6 +132,9 @@ export function PainelPage() {
                     </Link>
                     <Link className="btn btn-sm" to={`/admin/estabelecimentos/${item.id}/horarios`}>
                       Horários
+                    </Link>
+                    <Link className="btn btn-sm" to={`/admin/estabelecimentos/${item.id}/agendamentos`}>
+                      Agendamentos
                     </Link>
                   </div>
                 </article>

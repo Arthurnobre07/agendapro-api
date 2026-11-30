@@ -61,6 +61,11 @@ public class Usuario {
         this.telefone = telefone;
     }
 
+    public void atualizarPerfil(String nome, String telefone) {
+        this.nome = nome;
+        this.telefone = telefone;
+    }
+
     public Long getId() {
         return id;
     }

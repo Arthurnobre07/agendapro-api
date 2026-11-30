@@ -1,0 +1,46 @@
+.booking {
+  padding: 14px 16px;
+  border: 1px solid #2a362e;
+  border-radius: 12px;
+  background: #141c17;
+}
+
+.booking-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: center;
+}
+
+.booking h3 { margin: 1px 0 8px; font: 700 16px Manrope, sans-serif; }
+.booking p { margin: 0 0 6px; color: var(--muted); font-size: 13px; }
+.booking small { display: block; color: var(--muted); font-size: 12px; }
+
+.booking-panel {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #2a362e;
+}
+
+.badge-confirmado,
+.badge-concluido { background: #24361f; color: var(--accent); }
+.badge-cancelado { background: var(--danger-bg); color: var(--danger); }
+
+.option { cursor: pointer; color: var(--text); text-align: left; width: 100%; }
+.time-chip.option { width: auto; border: 1px solid transparent; }
+.option.selected { border-color: var(--accent); }
+.time-chip.selected { background: var(--accent); color: var(--accent-ink); }
+
+.filters { margin-bottom: 20px; }
+
+.pager {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+  .booking-head { flex-direction: column; align-items: stretch; }
+}

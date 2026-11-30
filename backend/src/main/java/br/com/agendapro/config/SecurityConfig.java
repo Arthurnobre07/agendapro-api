@@ -48,6 +48,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/estabelecimentos/{id}/categorias").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/estabelecimentos/{id}/profissionais").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/servicos/{id}").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/servicos/{id}/profissionais").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/estabelecimentos/{id}/avaliacoes").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/profissional-servicos/{id}/horarios-livres").permitAll()
                         .requestMatchers(
                                 "/actuator/health",

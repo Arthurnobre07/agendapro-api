@@ -1,5 +1,6 @@
 package br.com.agendapro.exception;
 
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -24,6 +25,12 @@ public class ApiExceptionHandler {
     @ExceptionHandler(ConflitoNegocioException.class)
     ResponseEntity<?> conflict(ConflitoNegocioException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(body(409, ex.getMessage()));
+    }
+
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    ResponseEntity<?> concurrentChange(OptimisticLockingFailureException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(body(409, "O registro foi alterado ao mesmo tempo. Atualize a página e tente de novo."));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
