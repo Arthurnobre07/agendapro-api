@@ -1,15 +1,17 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { AuthLayout, AuthSwitch } from '../components/AuthLayout';
 import { useAuth } from '../context/AuthContext';
 
 export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from ?? '/painel';
+  const from = (location.state as { from?: string } | null)?.from ?? '/';
 
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
+  const [mostrarSenha, setMostrarSenha] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -19,7 +21,7 @@ export function LoginPage() {
     setError('');
     try {
       await login(email, senha);
-      navigate(from, { replace: true });
+      navigate(from === '/login' ? '/' : from, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Falha ao entrar.');
     } finally {
@@ -28,11 +30,11 @@ export function LoginPage() {
   }
 
   return (
-    <main className="shell page-body narrow">
+    <AuthLayout>
       <section className="panel auth-panel">
-        <p className="eyebrow">ACESSO</p>
-        <h1>Entrar</h1>
-        <p className="page-desc">Use sua conta para gerenciar equipe, serviços e agenda.</p>
+        <p className="eyebrow">ENTRAR</p>
+        <h1>Acesse sua conta</h1>
+        <p className="page-desc">Use o e-mail e a senha para abrir os estabelecimentos.</p>
 
         <form className="form-stack" onSubmit={onSubmit}>
           <label>
@@ -43,18 +45,30 @@ export function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
+              placeholder="voce@email.com"
             />
           </label>
           <label>
             Senha
-            <input
-              type="password"
-              required
-              minLength={8}
-              value={senha}
-              onChange={(e) => setSenha(e.target.value)}
-              autoComplete="current-password"
-            />
+            <span className="password-field">
+              <input
+                type={mostrarSenha ? 'text' : 'password'}
+                required
+                minLength={8}
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                autoComplete="current-password"
+                placeholder="Mínimo de 8 caracteres"
+              />
+              <button
+                className="btn btn-ghost btn-xs"
+                type="button"
+                onClick={() => setMostrarSenha((atual) => !atual)}
+                aria-pressed={mostrarSenha}
+              >
+                {mostrarSenha ? 'Ocultar' : 'Mostrar'}
+              </button>
+            </span>
           </label>
 
           {error && (
@@ -63,15 +77,13 @@ export function LoginPage() {
             </div>
           )}
 
-          <button className="btn btn-primary" type="submit" disabled={loading}>
+          <button className="btn btn-primary auth-submit" type="submit" disabled={loading}>
             {loading ? 'Entrando...' : 'Entrar'}
           </button>
         </form>
 
-        <p className="auth-foot">
-          Ainda não tem conta? <Link to="/cadastro">Criar conta</Link>
-        </p>
+        <AuthSwitch prompt="Ainda não tem conta?" to="/cadastro" label="Criar conta" />
       </section>
-    </main>
+    </AuthLayout>
   );
 }

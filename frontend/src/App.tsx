@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
-import { ProtectedRoute } from './components/ProtectedRoute';
+import { GuestRoute, ProtectedRoute } from './components/ProtectedRoute';
 import { AgendamentosPage } from './pages/admin/AgendamentosPage';
 import { EquipePage } from './pages/admin/EquipePage';
 import { HorariosPage } from './pages/admin/HorariosPage';
@@ -23,11 +23,40 @@ import './agendamentos.css';
 export default function App() {
   return (
     <Routes>
+      <Route
+        path="login"
+        element={
+          <GuestRoute>
+            <LoginPage />
+          </GuestRoute>
+        }
+      />
+      <Route
+        path="cadastro"
+        element={
+          <GuestRoute>
+            <CadastroPage />
+          </GuestRoute>
+        }
+      />
+
       <Route element={<AppShell />}>
-        <Route index element={<HomePage />} />
-        <Route path="login" element={<LoginPage />} />
-        <Route path="cadastro" element={<CadastroPage />} />
-        <Route path="estabelecimentos/:id" element={<EstabelecimentoDetalhePage />} />
+        <Route
+          index
+          element={
+            <ProtectedRoute>
+              <HomePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="estabelecimentos/:id"
+          element={
+            <ProtectedRoute>
+              <EstabelecimentoDetalhePage />
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="painel"

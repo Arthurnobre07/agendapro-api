@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { AuthLayout, AuthSwitch } from '../components/AuthLayout';
 import { useAuth } from '../context/AuthContext';
 
 export function CadastroPage() {
@@ -19,7 +20,7 @@ export function CadastroPage() {
     setError('');
     try {
       await cadastrar({ nome, email, senha, telefone: telefone || undefined });
-      navigate('/painel', { replace: true });
+      navigate('/', { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Falha no cadastro.');
     } finally {
@@ -28,7 +29,7 @@ export function CadastroPage() {
   }
 
   return (
-    <main className="shell page-body narrow">
+    <AuthLayout>
       <section className="panel auth-panel">
         <p className="eyebrow">COMEÇAR</p>
         <h1>Criar conta</h1>
@@ -71,15 +72,13 @@ export function CadastroPage() {
             </div>
           )}
 
-          <button className="btn btn-primary" type="submit" disabled={loading}>
+          <button className="btn btn-primary auth-submit" type="submit" disabled={loading}>
             {loading ? 'Criando...' : 'Criar conta'}
           </button>
         </form>
 
-        <p className="auth-foot">
-          Já tem conta? <Link to="/login">Entrar</Link>
-        </p>
+        <AuthSwitch prompt="Já tem conta?" to="/login" label="Entrar" />
       </section>
-    </main>
+    </AuthLayout>
   );
 }
