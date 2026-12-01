@@ -93,6 +93,15 @@ export const estabelecimentoApi = {
       method: 'POST',
       body: JSON.stringify(data),
     }),
+  atualizar: (id: number, data: EstabelecimentoRequest) =>
+    request<Estabelecimento>(`/estabelecimentos/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+  desativar: (id: number) =>
+    request<void>(`/estabelecimentos/${id}`, {
+      method: 'DELETE',
+    }),
   listarDoProprietario: (email: string) =>
     request<PageResponse<Estabelecimento>>(
       `/estabelecimentos/proprietario?email=${encodeURIComponent(email)}&page=0&size=50&sort=nome,asc`
