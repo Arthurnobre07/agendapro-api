@@ -1,98 +1,255 @@
-# Contrato inicial da API AgendaPro
+# Contrato da API — AgendaPro
 
-Prefixo: `/api`. Os endpoints abaixo são o alvo de implementação. Estabelecimentos, profissionais, vínculos, categorias, serviços, disponibilidade e bloqueios já estão implementados neste pacote; agendamentos, avaliações e perfil do cliente também. Relatórios e `POST /auth/cadastro` ainda não (o cadastro atual é `POST /usuarios`).
+## 1. Informações gerais
 
-## Autenticação
-- `POST /auth/cadastro` — público; cria usuário e senha BCrypt.
-- `POST /auth/login` — público; retorna JWT e papéis.
-- `GET /auth/me` — autenticado; dados do usuário atual.
-- `PATCH /auth/me` — autenticado; atualiza perfil próprio.
+A API do AgendaPro utiliza arquitetura REST e possui o prefixo:
 
-## Estabelecimentos
-- `POST /estabelecimentos` — criar estabelecimento.
-- `GET /estabelecimentos` — público; busca por nome com paginação.
-- `GET /estabelecimentos/{id}` — público; detalhes.
-- `PUT /estabelecimentos/{id}` — administrador autorizado.
-- `DELETE /estabelecimentos/{id}` — administrador autorizado; desativação lógica.
-- `GET /estabelecimentos/proprietario` — administrador; listar estabelecimentos próprios. No pacote inicial usa e-mail provisório; substituir pela identidade JWT.
+`/api`
 
-## Vínculos profissionais
-- `POST /estabelecimentos/{id}/convites` — administrador envia convite.
-- `GET /profissionais/me/convites` — profissional lista convites pendentes.
-- `PATCH /vinculos/{id}/aceitar` — profissional aceita convite.
-- `PATCH /vinculos/{id}/recusar` — profissional recusa convite.
-- `POST /estabelecimentos/{id}/solicitacoes` — profissional solicita vínculo.
-- `GET /estabelecimentos/{id}/solicitacoes` — administrador lista solicitações.
-- `PATCH /vinculos/{id}/aprovar` — administrador aprova solicitação.
-- `PATCH /vinculos/{id}/recusar-solicitacao` — administrador recusa solicitação.
-- `PATCH /vinculos/{id}/encerrar` — administrador ou profissional encerra vínculo, conforme regra.
+Tecnologias:
+- Java 21
+- Spring Boot
+- Spring Security
+- JWT
+- Spring Data JPA
+- PostgreSQL
 
-## Serviços e equipe
-- `POST /estabelecimentos/{id}/categorias`
-- `GET /estabelecimentos/{id}/categorias`
-- `PUT /categorias/{id}`
-- `DELETE /categorias/{id}`
-- `POST /estabelecimentos/{id}/servicos`
-- `GET /estabelecimentos/{id}/servicos`
-- `GET /servicos/{id}`
-- `PUT /servicos/{id}`
-- `DELETE /servicos/{id}`
-- `POST /vinculos/{id}/servicos` — associa serviço ao profissional.
-- `GET /vinculos/{id}/servicos`
-- `PATCH /profissional-servicos/{id}`
+A autenticação é realizada por token JWT enviado no cabeçalho:
 
-## Disponibilidade
-- `POST /vinculos/{id}/disponibilidades`
-- `GET /vinculos/{id}/disponibilidades`
-- `PUT /disponibilidades/{id}`
-- `DELETE /disponibilidades/{id}`
-- `GET /profissional-servicos/{id}/horarios-livres?data=YYYY-MM-DD`
+`Authorization: Bearer {token}`
 
-## Bloqueios de horário
-- `POST /vinculos/{id}/bloqueios` — cria bloqueio pontual no vínculo.
-- `GET /vinculos/{id}/bloqueios`
-- `PUT /bloqueios/{id}`
-- `DELETE /bloqueios/{id}`
+Os endpoints não listados como públicos exigem autenticação.
 
-## Profissionais
-- `POST /profissionais/me` — cria perfil profissional do usuário autenticado.
-- `GET /profissionais/me`
-- `PUT /profissionais/me`
-- `GET /profissionais/me/vinculos` — vínculos ATIVOS do profissional autenticado.
-- `GET /profissionais/{id}`
-- `GET /estabelecimentos/{id}/profissionais` — profissionais com vínculo ATIVO.
+A autorização específica de proprietário, profissional ou cliente também depende das regras de negócio e validações do servidor.
 
-## Agendamentos e avaliações
-- `POST /agendamentos`
-- `GET /agendamentos/me`
-- `GET /estabelecimentos/{id}/agendamentos` — administrador autorizado, filtros e paginação.
-- `GET /profissionais/me/agendamentos` — profissional, filtros e paginação.
-- `GET /agendamentos/{id}`
-- `PATCH /agendamentos/{id}/confirmar`
-- `PATCH /agendamentos/{id}/cancelar`
-- `PATCH /agendamentos/{id}/concluir`
-- `PATCH /agendamentos/{id}/reagendar` — corpo `{ "inicio": "2030-01-07T09:00:00" }`; volta para PENDENTE.
-- `GET /agendamentos/{id}/horarios-livres?data=YYYY-MM-DD` — horários para reagendar.
-- `GET /servicos/{id}/profissionais` — público; quem oferece o serviço.
-- `GET /estabelecimentos/{id}/clientes` — proprietário; clientes que já agendaram.
+## 2. Autenticação e usuários
 
-Listagens aceitam `status`, `inicio`, `fim` (datas), `page`, `size` e `sort`.
+### Autenticação
 
-Corpo para criar: `{ "profissionalServicoId": 1, "inicio": "2030-01-07T09:00:00", "observacao": null }`.
-Para cancelar: `{ "motivo": "opcional" }`. Para avaliar: `{ "nota": 5, "comentario": "opcional" }`.
-- `POST /agendamentos/{id}/avaliacoes`
-- `GET /estabelecimentos/{id}/avaliacoes`
+| Método | Endpoint | Acesso | Descrição |
+|---|---|---|---|
+| POST | `/api/auth/login` | Público | Realiza login e retorna os dados de autenticação e JWT |
 
-## Relatórios
-- `GET /estabelecimentos/{id}/relatorios/atendimentos?inicio=&fim=`
-- `GET /estabelecimentos/{id}/relatorios/receita?inicio=&fim=`
+### Usuários
 
-## Respostas esperadas
-- `200 OK`: consulta/atualização bem-sucedida.
-- `201 Created`: criação, com `Location` quando aplicável.
-- `204 No Content`: exclusão/desativação sem corpo.
-- `400 Bad Request`: validação ou transição inválida.
-- `401 Unauthorized`: token ausente/inválido.
-- `403 Forbidden`: usuário autenticado sem permissão.
-- `404 Not Found`: recurso inexistente ou fora do escopo visível.
-- `409 Conflict`: conflito de horário, duplicidade ou estado incompatível.
+| Método | Endpoint | Acesso | Descrição |
+|---|---|---|---|
+| POST | `/api/usuarios` | Público | Cadastra usuário |
+| POST | `/api/usuarios/proprietarios` | Público | Cadastra proprietário |
+
+### Perfil autenticado
+
+| Método | Endpoint | Acesso | Descrição |
+|---|---|---|---|
+| GET | `/api/auth/me` | Autenticado | Consulta o próprio perfil |
+| PATCH | `/api/auth/me` | Autenticado | Atualiza o próprio perfil |
+
+## 3. Estabelecimentos
+
+### Operações do proprietário
+
+| Método | Endpoint | Acesso | Descrição |
+|---|---|---|---|
+| GET | `/api/estabelecimentos` | Autenticado | Lista estabelecimentos do proprietário autenticado |
+| GET | `/api/estabelecimentos/{id}` | Autenticado | Consulta estabelecimento dentro do escopo do proprietário |
+| POST | `/api/estabelecimentos` | Autenticado | Cadastra estabelecimento |
+| PUT | `/api/estabelecimentos/{id}` | Autenticado | Atualiza estabelecimento |
+| DELETE | `/api/estabelecimentos/{id}` | Autenticado | Desativa estabelecimento |
+
+A listagem do proprietário utiliza paginação. O controlador obtém a identidade do proprietário a partir do usuário autenticado.
+
+### Consultas públicas
+
+| Método | Endpoint | Acesso | Descrição |
+|---|---|---|---|
+| GET | `/api/public/estabelecimentos` | Público | Lista estabelecimentos ativos |
+| GET | `/api/public/estabelecimentos/{id}` | Público | Consulta detalhes de estabelecimento ativo |
+
+Parâmetros de listagem pública:
+- `nome`: filtro pelo nome.
+- `page`: página.
+- `size`: quantidade de resultados.
+- `sort`: ordenação.
+
+## 4. Profissionais
+
+| Método | Endpoint | Acesso | Descrição |
+|---|---|---|---|
+| POST | `/api/profissionais/me` | Autenticado | Cria perfil profissional do usuário atual |
+| GET | `/api/profissionais/me` | Autenticado | Consulta próprio perfil profissional |
+| PUT | `/api/profissionais/me` | Autenticado | Atualiza próprio perfil profissional |
+| GET | `/api/profissionais/{id}` | Autenticado | Consulta profissional por identificador |
+| GET | `/api/profissionais/me/convites` | Autenticado | Lista convites do profissional |
+| GET | `/api/profissionais/me/vinculos` | Autenticado | Lista vínculos ativos do profissional |
+
+## 5. Vínculos profissionais
+
+### Operações de vínculo
+
+| Método | Endpoint | Acesso | Descrição |
+|---|---|---|---|
+| POST | `/api/estabelecimentos/{id}/convites` | Autenticado | Envia convite a profissional |
+| POST | `/api/estabelecimentos/{id}/solicitacoes` | Autenticado | Solicita vínculo com estabelecimento |
+| GET | `/api/estabelecimentos/{id}/solicitacoes` | Autenticado | Lista solicitações recebidas |
+| GET | `/api/estabelecimentos/{id}/profissionais` | Público | Lista profissionais com vínculo ativo |
+| PATCH | `/api/vinculos/{id}/aceitar` | Autenticado | Aceita convite |
+| PATCH | `/api/vinculos/{id}/recusar` | Autenticado | Recusa convite |
+| PATCH | `/api/vinculos/{id}/aprovar` | Autenticado | Aprova solicitação |
+| PATCH | `/api/vinculos/{id}/recusar-solicitacao` | Autenticado | Recusa solicitação |
+| PATCH | `/api/vinculos/{id}/encerrar` | Autenticado | Encerra vínculo |
+
+## 6. Categorias e serviços
+
+### Categorias
+
+| Método | Endpoint | Acesso | Descrição |
+|---|---|---|---|
+| POST | `/api/estabelecimentos/{id}/categorias` | Autenticado | Cria categoria |
+| GET | `/api/estabelecimentos/{id}/categorias` | Público | Lista categorias do estabelecimento |
+| PUT | `/api/categorias/{id}` | Autenticado | Atualiza categoria |
+| DELETE | `/api/categorias/{id}` | Autenticado | Desativa categoria |
+
+### Serviços
+
+| Método | Endpoint | Acesso | Descrição |
+|---|---|---|---|
+| POST | `/api/estabelecimentos/{id}/servicos` | Autenticado | Cria serviço |
+| GET | `/api/estabelecimentos/{id}/servicos` | Público | Lista serviços do estabelecimento |
+| GET | `/api/servicos/{id}` | Público | Consulta serviço |
+| PUT | `/api/servicos/{id}` | Autenticado | Atualiza serviço |
+| DELETE | `/api/servicos/{id}` | Autenticado | Desativa serviço |
+
+Parâmetro opcional:
+- `categoriaId`: filtra serviços por categoria.
+
+### Serviços oferecidos por profissionais
+
+| Método | Endpoint | Acesso | Descrição |
+|---|---|---|---|
+| POST | `/api/vinculos/{id}/servicos` | Autenticado | Associa serviço ao vínculo |
+| GET | `/api/vinculos/{id}/servicos` | Autenticado | Lista serviços associados ao vínculo |
+| PATCH | `/api/profissional-servicos/{id}` | Autenticado | Atualiza oferta do profissional |
+| GET | `/api/servicos/{id}/profissionais` | Público | Lista profissionais que oferecem o serviço |
+
+## 7. Disponibilidade
+
+| Método | Endpoint | Acesso | Descrição |
+|---|---|---|---|
+| POST | `/api/vinculos/{id}/disponibilidades` | Autenticado | Cria disponibilidade |
+| GET | `/api/vinculos/{id}/disponibilidades` | Autenticado | Lista disponibilidades |
+| PUT | `/api/disponibilidades/{id}` | Autenticado | Atualiza disponibilidade |
+| DELETE | `/api/disponibilidades/{id}` | Autenticado | Remove disponibilidade |
+| GET | `/api/profissional-servicos/{id}/horarios-livres` | Público | Consulta horários livres para uma oferta |
+
+Parâmetro:
+- `data`: data da consulta no formato `YYYY-MM-DD`.
+
+## 8. Bloqueios de horário
+
+| Método | Endpoint | Acesso | Descrição |
+|---|---|---|---|
+| POST | `/api/vinculos/{id}/bloqueios` | Autenticado | Cria bloqueio de horário |
+| PUT | `/api/bloqueios/{id}` | Autenticado | Atualiza bloqueio |
+| DELETE | `/api/bloqueios/{id}` | Autenticado | Remove bloqueio |
+
+## 9. Agendamentos
+
+| Método | Endpoint | Acesso | Descrição |
+|---|---|---|---|
+| POST | `/api/agendamentos` | Autenticado | Cria agendamento |
+| GET | `/api/agendamentos/me` | Autenticado | Lista agendamentos do cliente autenticado |
+| GET | `/api/profissionais/me/agendamentos` | Autenticado | Lista agenda do profissional autenticado |
+| GET | `/api/estabelecimentos/{id}/agendamentos` | Autenticado | Lista agendamentos do estabelecimento |
+| GET | `/api/estabelecimentos/{id}/clientes` | Autenticado | Lista clientes do estabelecimento |
+| GET | `/api/agendamentos/{id}` | Autenticado | Consulta detalhes do agendamento |
+| GET | `/api/agendamentos/{id}/horarios-livres` | Autenticado | Consulta horários para reagendamento |
+| PATCH | `/api/agendamentos/{id}/confirmar` | Autenticado | Confirma agendamento |
+| PATCH | `/api/agendamentos/{id}/cancelar` | Autenticado | Cancela agendamento |
+| PATCH | `/api/agendamentos/{id}/concluir` | Autenticado | Conclui atendimento |
+| PATCH | `/api/agendamentos/{id}/reagendar` | Autenticado | Reagenda atendimento |
+
+Parâmetros de listagem:
+- `status`: situação do agendamento.
+- `inicio`: início do período.
+- `fim`: fim do período.
+- `page`: página.
+- `size`: quantidade de resultados.
+- `sort`: ordenação.
+
+Parâmetro para consulta de horários:
+- `data`: data no formato `YYYY-MM-DD`.
+
+Exemplo de corpo para criação:
+
+```json
+{
+  "profissionalServicoId": 1,
+  "inicio": "2030-01-07T09:00:00",
+  "observacao": null
+}
+```
+
+Exemplo de corpo para reagendamento:
+
+```json
+{
+  "inicio": "2030-01-07T10:00:00"
+}
+```
+
+Exemplo de corpo para cancelamento:
+
+```json
+{
+  "motivo": "Imprevisto pessoal"
+}
+```
+
+Status possíveis:
+- PENDENTE
+- CONFIRMADO
+- CONCLUIDO
+- CANCELADO
+
+## 10. Avaliações
+
+| Método | Endpoint | Acesso | Descrição |
+|---|---|---|---|
+| POST | `/api/agendamentos/{id}/avaliacoes` | Autenticado | Avalia atendimento concluído |
+| GET | `/api/estabelecimentos/{id}/avaliacoes` | Público | Lista avaliações do estabelecimento |
+
+Exemplo de corpo:
+
+```json
+{
+  "nota": 5,
+  "comentario": "Excelente atendimento!"
+}
+```
+
+A nota deve estar entre 1 e 5. Cada agendamento pode receber uma única avaliação e precisa estar concluído.
+
+## 11. Respostas HTTP
+
+| Código | Significado |
+|---|---|
+| 200 | Operação realizada com sucesso |
+| 201 | Recurso criado |
+| 204 | Operação concluída sem conteúdo de resposta |
+| 400 | Dados inválidos ou regra de negócio violada |
+| 401 | Usuário não autenticado ou token inválido |
+| 403 | Usuário autenticado sem autorização |
+| 404 | Recurso não encontrado ou fora do escopo acessível |
+| 409 | Conflito de estado ou recurso |
+
+Os códigos efetivamente retornados podem variar conforme o tratamento de exceções e as regras de cada operação.
+
+## 12. Observações
+
+- Os endpoints públicos são definidos na configuração de segurança da aplicação.
+- Os demais endpoints exigem autenticação.
+- A autenticação não substitui a validação de propriedade e vínculo no servidor.
+- A API utiliza paginação e ordenação em consultas que retornam listas paginadas.
+- Os exemplos de requisição são ilustrativos; os DTOs e validações do backend definem o contrato efetivo de cada operação.
+
+Relatórios de atendimentos e receita não estão incluídos neste contrato, pois não foram identificados controladores correspondentes na implementação analisada.

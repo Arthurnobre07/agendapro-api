@@ -46,8 +46,6 @@ public class SecurityConfig {
                         ).permitAll()
                         .requestMatchers("/api/auth/login").permitAll()
                         .requestMatchers("/api/public/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/estabelecimentos").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/estabelecimentos/{id}").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/estabelecimentos/{id}/servicos").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/estabelecimentos/{id}/categorias").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/estabelecimentos/{id}/profissionais").permitAll()

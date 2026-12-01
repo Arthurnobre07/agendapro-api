@@ -2,7 +2,11 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../../components/PageHeader';
 import { StateBlock } from '../../components/StateBlock';
-import { estabelecimentoApi, profissionalApi, vinculoApi } from '../../services/api';
+import {
+  estabelecimentoPublicoApi,
+  profissionalApi,
+  vinculoApi
+} from '../../services/api';
 import type { Estabelecimento, Profissional, Vinculo } from '../../types';
 
 export function ProfissionalHomePage() {
@@ -41,7 +45,7 @@ export function ProfissionalHomePage() {
   async function buscarEstabelecimentos(e: FormEvent) {
     e.preventDefault();
     try {
-      const page = await estabelecimentoApi.listar(busca);
+      const page = await estabelecimentoPublicoApi.listar(busca);
       setResultados(page.content);
     } catch (err) {
       setMsg(err instanceof Error ? err.message : 'Falha na busca.');

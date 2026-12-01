@@ -1,78 +1,175 @@
 # AgendaPro
 
-Plataforma de agendamento de serviços para múltiplos estabelecimentos.
+Plataforma web de agendamento de serviços para múltiplos estabelecimentos. O sistema permite que proprietários gerenciem seus estabelecimentos, profissionais ofereçam serviços e clientes realizem agendamentos.
 
-> Repositório-base para desenvolvimento acadêmico. Antes da entrega, cada integrante deve implementar, testar e compreender sua contribuição. Não publique senhas, tokens ou dados pessoais reais.
+## Tecnologias utilizadas
 
-## Estrutura
+### Back-end
+- Java 21
+- Spring Boot 3
+- Spring Data JPA
+- Spring Security
+- JWT para autenticação
+- PostgreSQL
+- Maven
+- OpenAPI / Swagger
 
-- `backend/`: API Java 21 + Spring Boot + Spring Data JPA + PostgreSQL.
-- `frontend/`: React + TypeScript + Vite.
-- `docs/`: decisões de domínio, contrato inicial da API e roteiro GitHub.
-- `compose.yml`: PostgreSQL local.
+### Front-end
+- React
+- TypeScript
+- Vite
 
-## Pré-requisitos
+### Infraestrutura
+- Docker Compose
+- PostgreSQL 16
+
+## Estrutura do projeto
+
+- `backend/`: API REST desenvolvida com Java e Spring Boot.
+- `frontend/`: aplicação web desenvolvida com React e TypeScript.
+- `docs/`: documentação técnica, modelagem e contrato da API.
+- `compose.yml`: configuração do banco PostgreSQL para desenvolvimento local.
+
+## Funcionalidades
+
+### Autenticação e usuários
+- Cadastro de usuários.
+- Cadastro de proprietários.
+- Login com autenticação JWT.
+- Controle de papéis de usuário.
+- Consulta e atualização do próprio perfil.
+
+### Estabelecimentos
+- Cadastro e gerenciamento de estabelecimentos.
+- Associação de estabelecimentos ao proprietário responsável.
+- Consulta pública de estabelecimentos.
+- Listagem dos estabelecimentos do proprietário autenticado.
+
+### Profissionais e vínculos
+- Criação de perfil profissional.
+- Convites enviados por estabelecimentos.
+- Solicitações de vínculo feitas por profissionais.
+- Aceitação, recusa, aprovação e encerramento de vínculos.
+- Consulta de profissionais vinculados a estabelecimentos.
+
+### Serviços e agenda
+- Cadastro de categorias e serviços.
+- Associação de serviços a profissionais.
+- Personalização de preço e duração por profissional.
+- Cadastro de disponibilidades semanais.
+- Cadastro de bloqueios de horário.
+- Consulta de horários livres.
+
+### Agendamentos e avaliações
+- Criação e gerenciamento de agendamentos.
+- Confirmação, cancelamento, conclusão e reagendamento.
+- Consulta de agendamentos por cliente, profissional e estabelecimento.
+- Avaliação de atendimentos concluídos.
+
+## Requisitos
 
 - Java 21
-- Maven 3.9+ (ou Maven Wrapper, se gerado pelo Spring Initializr)
-- Node.js 20+
-- Docker Desktop (opcional, recomendado para PostgreSQL)
+- Maven 3.9 ou superior
+- Node.js 20 ou superior
+- npm
+- Docker Desktop
 
-## 1. Banco de dados
+## Configuração do ambiente
 
-Na raiz do projeto:
+### 1. Variáveis de ambiente
+
+Na raiz do projeto, crie um arquivo `.env` com as variáveis necessárias:
+
+```env
+DB_PASSWORD=sua_senha_local
+JWT_SECRET=uma_chave_secreta_forte
+```
+
+Não publique esse arquivo no GitHub.
+
+O Compose utiliza `DB_PASSWORD` para configurar o PostgreSQL. O backend utiliza também `JWT_SECRET` para assinar os tokens JWT.
+
+### 2. Banco de dados
+
+Na raiz do projeto, execute:
 
 ```bash
 docker compose up -d
 ```
 
-Banco local: `agendapro`, usuário `agendapro`, senha `agendapro_dev`. Esses valores são somente para desenvolvimento local.
+Configuração local:
 
-## 2. Back-end
+| Parâmetro | Valor |
+|---|---|
+| Banco | agendapro |
+| Usuário | agendapro |
+| Porta no computador | 5433 |
+| Porta no container | 5432 |
+| Container | agendapro-postgres |
+
+A senha é definida pela variável `DB_PASSWORD`.
+
+### 3. Back-end
+
+Entre na pasta:
 
 ```bash
 cd backend
+```
+
+Execute a aplicação:
+
+```bash
 mvn spring-boot:run
 ```
 
-API: http://localhost:8080
+A API ficará disponível em:
 
-Health: http://localhost:8080/actuator/health
+`http://localhost:8080`
 
-O backend lê as configurações de `backend/src/main/resources/application.yml`. Para outro ambiente, configure `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` e `JWT_SECRET` por variáveis de ambiente.
+Documentação Swagger:
 
-## 3. Front-end
+`http://localhost:8080/swagger-ui.html`
+
+Health check:
+
+`http://localhost:8080/actuator/health`
+
+O backend utiliza as variáveis `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` e `JWT_SECRET`. Quando não informadas, existem valores padrão para URL e usuário do banco; senha e segredo JWT precisam ser configurados.
+
+### 4. Front-end
+
+Em outro terminal:
 
 ```bash
 cd frontend
 npm install
+```
+
+Configure o arquivo `.env` do frontend com:
+
+```env
+VITE_API_URL=http://localhost:8080/api
+```
+
+Execute:
+
+```bash
 npm run dev
 ```
 
-Aplicação: http://localhost:5173
+A aplicação ficará disponível em:
 
-## 4. GitHub
+`http://localhost:5173`
 
-1. Crie um repositório vazio chamado `agendapro` na sua conta ou na organização do grupo.
-2. Na pasta raiz, execute `git init`.
-3. Faça commits reais e pequenos, conforme cada funcionalidade for implementada.
-4. Cada integrante deve configurar o Git com seu próprio nome/e-mail e fazer seus próprios commits.
-5. Use branches como `feat/autenticacao`, `feat/estabelecimentos` e `feat/agendamentos`.
-6. Não invente autoria nem faça commits em nome de outro integrante.
+## Documentação adicional
 
-Exemplo:
+- `docs/API_CONTRATO_INICIAL.md`: endpoints e contrato da API.
+- `docs/MODELAGEM.md`: entidades, relacionamentos e regras de negócio.
+- `docs/PLANO_DE_IMPLEMENTACAO.md`: checklist de implementação e validação.
 
-```bash
-git init
-git add .
-git commit -m "chore: cria estrutura inicial do AgendaPro"
-git branch -M main
-git remote add origin https://github.com/SEU-USUARIO/agendapro.git
-git push -u origin main
-```
+## Observações
 
-## Estado deste pacote
+O projeto utiliza PostgreSQL e Hibernate com `ddl-auto: update` no ambiente atualmente configurado. Essa configuração atualiza o esquema do banco durante a execução, mas não substitui uma estratégia formal de migrações para ambientes de produção.
 
-Este pacote entrega a estrutura inicial executável, a conexão com PostgreSQL, health check, uma API inicial de estabelecimentos e uma interface inicial para evoluir. Ainda é necessário completar os módulos de autenticação JWT, vínculos, serviços, disponibilidade, agendamentos, avaliações, permissões por estabelecimento e testes antes de considerar o trabalho finalizado.
-
-Consulte `docs/PLANO_DE_IMPLEMENTACAO.md` para a sequência recomendada.
+As credenciais e os dados utilizados no desenvolvimento devem ser fictícios. Não publique senhas, tokens, chaves JWT ou dados pessoais reais.

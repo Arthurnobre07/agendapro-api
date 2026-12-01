@@ -18,6 +18,7 @@ public interface EstabelecimentoRepository
             Long proprietarioId,
             Pageable pageable
     );
+    java.util.Optional<Estabelecimento> findByIdAndAtivoTrue(Long id);
 
     Page<Estabelecimento> findByProprietarioIdAndAtivoTrue(
             Long proprietarioId,

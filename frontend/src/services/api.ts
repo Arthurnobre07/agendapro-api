@@ -71,7 +71,7 @@ export const authApi = {
     senha: string;
     telefone?: string | null;
   }) =>
-    request<Usuario>('/usuarios', {
+      request<Usuario>('/usuarios/proprietarios', {
       method: 'POST',
       body: JSON.stringify(data),
     }),
@@ -108,6 +108,16 @@ export const estabelecimentoApi = {
     ),
   listarProfissionais: (id: number) =>
     request<Vinculo[]>(`/estabelecimentos/${id}/profissionais`),
+};
+
+export const estabelecimentoPublicoApi = {
+  listar: (nome = '') =>
+    request<PageResponse<Estabelecimento>>(
+      `/public/estabelecimentos?nome=${encodeURIComponent(nome)}&page=0&size=20&sort=nome,asc`
+    ),
+
+  buscar: (id: number) =>
+    request<Estabelecimento>(`/public/estabelecimentos/${id}`),
 };
 
 export const profissionalApi = {

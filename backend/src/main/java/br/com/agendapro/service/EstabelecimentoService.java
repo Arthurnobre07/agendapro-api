@@ -102,6 +102,14 @@ public class EstabelecimentoService {
         return buscarDoProprietario(id, proprietario.getId());
     }
 
+    @Transactional(readOnly = true)
+    public Estabelecimento buscarPublico(Long id) {
+
+        return repository.findByIdAndAtivoTrue(id).orElseThrow(() ->new RecursoNaoEncontradoException("Estabelecimento não encontrado."
+                )
+        );
+    }
+
     @Transactional
     public Estabelecimento atualizar(
             Long id,

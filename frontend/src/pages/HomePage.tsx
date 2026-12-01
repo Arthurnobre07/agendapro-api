@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { StateBlock } from '../components/StateBlock';
-import { estabelecimentoApi } from '../services/api';
+import { estabelecimentoPublicoApi } from '../services/api';
 import type { Estabelecimento } from '../types';
 
 export function HomePage() {
@@ -14,7 +14,7 @@ export function HomePage() {
     setLoading(true);
     setError('');
     try {
-      const page = await estabelecimentoApi.listar(filtro);
+      const page = await estabelecimentoPublicoApi.listar(filtro);
       setItems(page.content);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Não foi possível carregar os estabelecimentos.');

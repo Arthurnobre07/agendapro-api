@@ -3,7 +3,11 @@ import { Link, useParams } from 'react-router-dom';
 import { Avaliacoes } from '../components/Avaliacoes';
 import { PageHeader } from '../components/PageHeader';
 import { StateBlock } from '../components/StateBlock';
-import { estabelecimentoApi, servicoApi } from '../services/api';
+import {
+  estabelecimentoApi,
+  estabelecimentoPublicoApi,
+  servicoApi
+} from '../services/api';
 import type { Estabelecimento, Servico, Vinculo } from '../types';
 
 export function EstabelecimentoDetalhePage() {
@@ -22,7 +26,7 @@ export function EstabelecimentoDetalhePage() {
       setError('');
       try {
         const [e, s, p] = await Promise.all([
-          estabelecimentoApi.buscar(estabelecimentoId),
+          estabelecimentoPublicoApi.buscar(estabelecimentoId),
           servicoApi.listar(estabelecimentoId),
           estabelecimentoApi.listarProfissionais(estabelecimentoId),
         ]);
